@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐶 狗子生日倒计时</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  background:#667eea;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  padding:1rem
+}
+.card{
+  background:#fff;
+  border-radius:2rem;
+  padding:2.5rem 3rem;
+  max-width:640px;
+  width:100%;
+  text-align:center;
+  border:2px solid #e0e0e0
+}
+.title{
+  font-size:2rem;
+  font-weight:800;
+  color:#1a1a2e;
+  margin-bottom:.25rem
+}
+.title .hl{
+  color:#8b5cf6
+}
+.badge{
+  display:inline-block;
+  font-size:.85rem;
+  color:#8b5cf6;
+  border:2px solid #d8b4fe;
+  border-radius:999px;
+  padding:.35rem 1rem;
+  margin-top:.5rem;
+  margin-bottom:2rem
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:.75rem
+}
+.box{
+  background:#ddd6fe;
+  border-radius:1rem;
+  padding:1rem .5rem;
+  border:2px solid #c4b5fd
+}
+.val{
+  font-size:3.5rem;
+  font-weight:800;
+  line-height:1;
+  min-height:4.2rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-variant-numeric:tabular-nums
+}
+.val.c1{color:#4f46e5}
+.val.c2{color:#7c3aed}
+.val.c3{color:#0d9488}
+.val.c4{color:#d97706}
+.lbl{
+  font-size:.8rem;
+  color:#6b6380;
+  margin-top:.4rem;
+  text-transform:uppercase;
+  letter-spacing:1px
+}
+.cele{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:.75rem;
+  padding-top:1rem
+}
+.cele.show{display:flex}
+.e-lg{font-size:4rem}
+.bmsg{
+  font-size:2.8rem;
+  font-weight:900;
+  color:#8b5cf6
+}
+.sub{
+  font-size:1.2rem;
+  color:#6b6380
+}
+.erow{
+  display:flex;
+  gap:.75rem;
+  margin-top:.5rem
+}
+.erow span{
+  font-size:2rem;
+  animation:bounce .6s ease infinite alternate
+}
+.erow span:nth-child(2){animation-delay:.15s}
+.erow span:nth-child(3){animation-delay:.3s}
+.erow span:nth-child(4){animation-delay:.45s}
+@keyframes bounce{
+  from{transform:translateY(0)}
+  to{transform:translateY(-12px)}
+}
+#celebration-canvas{
+  position:fixed;top:0;left:0;
+  width:100%;height:100%;
+  z-index:10;pointer-events:none;display:none
+}
+@media(max-width:600px){
+  .card{padding:1.5rem}
+  .title{font-size:1.5rem}
+  .val{font-size:2.5rem;min-height:3rem}
+  .box{padding:.75rem .25rem}
+  .grid{gap:.5rem}
+  .bmsg{font-size:2rem}
+}
+@media(max-width:400px){
+  .val{font-size:1.8rem;min-height:2.4rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="celebration-canvas"></canvas>
+
+<div id="card" class="card">
+  <h1 class="title">🐶 <span class="hl">狗子生日倒计时</span></h1>
+  <div class="badge">🎯 2026年6月13日 00:00</div>
+
+  <div id="ca" class="grid">
+    <div class="box">
+      <div class="val c1" id="days">00</div>
+      <div class="lbl">天</div>
+    </div>
+    <div class="box">
+      <div class="val c2" id="hours">00</div>
+      <div class="lbl">时</div>
+    </div>
+    <div class="box">
+      <div class="val c3" id="minutes">00</div>
+      <div class="lbl">分</div>
+    </div>
+    <div class="box">
+      <div class="val c4" id="seconds">00</div>
+      <div class="lbl">秒</div>
+    </div>
+  </div>
+
+  <div id="ce" class="cele">
+    <div id="eb" class="e-lg">🎉</div>
+    <h2 class="bmsg" id="bt">🎂 生日快乐！🎂</h2>
+    <p class="sub">愿新的一岁，万事胜意，喜乐平安 💫</p>
+    <div class="erow">
+      <span>🎈</span><span>🎊</span><span>🎁</span><span>🥳</span>
+    </div>
+  </div>
+</div>
+
+<script>
+gsap.from('#card',{y:80,opacity:0,duration:1.2,ease:'elastic.out(1,0.5)',delay:.3})
+gsap.from('.box',{y:40,opacity:0,duration:.8,ease:'back.out(1.7)',stagger:.12,delay:.6})
+
+;(function(){
+  var T=new Date('2026-06-13T00:00:00+08:00').getTime()
+  var e={d:document.getElementById('days'),h:document.getElementById('hours'),m:document.getElementById('minutes'),s:document.getElementById('seconds')}
+  var ca=document.getElementById('ca'),ce=document.getElementById('ce'),cd=document.getElementById('card')
+  var p={d:-1,h:-1,m:-1,s:-1}
+  function pl(el){gsap.fromTo(el,{scale:1.3},{scale:1,duration:.3,ease:'back.out(2)'})}
+  function up(){
+    var n=Date.now(),d=T-n
+    if(d<=0){
+      ca.style.display='none';ce.classList.add('show');cd.style.borderColor='#fbbf24'
+      gsap.fromTo('#ce',{scale:.5},{scale:1,duration:1.2,ease:'elastic.out(1,0.4)'})
+      gsap.to('#eb',{y:-25,duration:.8,ease:'sine.inOut',yoyo:true,repeat:-1})
+      if(window.sc)window.sc()
+      return
+    }
+    var dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5),mm=Math.floor(d%36e5/6e4),ss=Math.floor(d%6e4/1e3)
+    if(dd!==p.d){e.d.textContent=String(dd).padStart(2,'0');pl(e.d);p.d=dd}
+    if(hh!==p.h){e.h.textContent=String(hh).padStart(2,'0');pl(e.h);p.h=hh}
+    if(mm!==p.m){e.m.textContent=String(mm).padStart(2,'0');pl(e.m);p.m=mm}
+    if(ss!==p.s){e.s.textContent=String(ss).padStart(2,'0');pl(e.s);p.s=ss}
+  }
+  up();setInterval(up,1e3)
+})()
+
+;(function(){
+  var c=document.getElementById('celebration-canvas'),x=c.getContext('2d')
+  var pt=[],fw=[],an=false
+  function rz(){c.width=window.innerWidth;c.height=window.innerHeight}
+  rz();window.addEventListener('resize',rz)
+  var CL=['#f6d365','#fda085','#f093fb','#4facfe','#43e97b','#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b9d','#c9b1ff','#ffd166']
+  function cf(n){for(var i=0;i<n;i++)pt.push({x:Math.random()*c.width,y:Math.random()*c.height-c.height,w:Math.random()*10+4,h:Math.random()*8+3,color:CL[Math.floor(Math.random()*CL.length)],vy:Math.random()*3+1.5,vx:(Math.random()-.5)*3,rot:Math.random()*360,rotSpd:(Math.random()-.5)*8,op:1,decay:Math.random()*.006+.003,swing:Math.random()*.4,swSpd:Math.random()*.025+.01,swPh:Math.random()*Math.PI*2})}
+  function fw2(a,b){var h=Math.random()*360,n=60+Math.floor(Math.random()*40);for(var i=0;i<n;i++){var ang=Math.PI*2*i/n+(Math.random()-.5)*.2,sp=Math.random()*5+1.5;fw.push({x:a,y:b,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,color:'hsl('+(h+Math.random()*40-20)+',85%,'+(55+Math.random()*25)+'%)',r:Math.random()*2.5+1,life:1,decay:Math.random()*.018+.008,gravity:.035})}}
+  function ln(){fw2(Math.random()*c.width*.8+c.width*.1,Math.random()*c.height*.5+c.height*.1)}
+  var tw=null
+  function st(){
+    c.style.display='block';an=true;cf(200)
+    tw=gsap.timeline({repeat:-1,delay:.5})
+      .call(function(){if(an){ln();if(Math.random()>.5)setTimeout(ln,120)}})
+      .to({},{duration:.35})
+      .call(function(){if(an&&Math.random()>.6)ln()})
+      .to({},{duration:.35})
+      .call(function(){if(an&&Math.random()>.7)ln()})
+      .to({},{duration:.4})
+      .call(function(){if(an)cf(30+Math.floor(Math.random()*20))})
+      .to({},{duration:.5})
+    gsap.timeline({repeat:-1,delay:.3})
+      .call(function(){if(an)cf(25+Math.floor(Math.random()*15))})
+      .to({},{duration:.9})
+    ;(function r(){
+      x.clearRect(0,0,c.width,c.height)
+      for(var i=pt.length-1;i>=0;i--){var p=pt[i];p.vy+=.025;p.x+=p.vx+Math.sin(p.swPh)*p.swing;p.y+=p.vy;p.rot+=p.rotSpd;p.swPh+=p.swSpd;p.op-=p.decay;if(p.y>c.height+40||p.op<=0){pt.splice(i,1);continue}x.save();x.translate(p.x,p.y);x.rotate(p.rot*Math.PI/180);x.globalAlpha=Math.max(0,p.op);x.fillStyle=p.color;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+      for(var j=fw.length-1;j>=0;j--){var f=fw[j];f.x+=f.vx;f.y+=f.vy;f.vy+=f.gravity;f.vx*=.99;f.life-=f.decay;if(f.life<=0){fw.splice(j,1);continue}x.beginPath();x.arc(f.x,f.y,f.r*f.life,0,Math.PI*2);x.fillStyle=f.color;x.globalAlpha=f.life;x.fill();x.globalAlpha=1}
+      if(an)requestAnimationFrame(r)
+    })()
+  }
+  setTimeout(function(){an=false;if(tw)tw.kill();setTimeout(function(){pt=[];fw=[];c.style.display='none'},3e3)},9e5)
+  window.sc=st
+  window.stopCelebration=function(){an=false;if(tw)tw.kill();setTimeout(function(){pt=[];fw=[];c.style.display='none'},3e3)}
+})()
+</script>
+
+</body>
+</html>
